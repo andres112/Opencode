@@ -1,0 +1,124 @@
+<task>
+  <title><!-- Short outcome-focused title --></title>
+  <intent>
+    <!-- Choose one: analyze | implement | debug | review | document | security-audit | orchestrate -->
+    <type>orchestrate</type>
+    <goal><!-- Concrete end state or decision needed --></goal>
+  </intent>
+  <context>
+    <item><!-- Relevant project/repository facts --></item>
+    <item><!-- Important architecture, runtime flow, or domain constraints --></item>
+    <item><!-- Known prior decisions, migrations, incidents, or assumptions --></item>
+  </context>
+  <scope>
+    <include>
+      <path><!-- Files, folders, modules, services, or workflows in scope --></path>
+    </include>
+    <exclude>
+      <path><!-- Files, folders, environments, or resources out of scope --></path>
+    </exclude>
+  </scope>
+  <agents>
+    <primary>
+      <!-- Recommended: leader for orchestration, build for direct implementation, plan for read-only analysis, research for external docs -->
+      <agent>leader</agent>
+      <reason><!-- Why this primary agent is appropriate --></reason>
+    </primary>
+    <subagents>
+      <subagent name="reader" use="required">
+        <task>Map relevant files, data flow, configuration, and constraints. Return only facts with file references.</task>
+      </subagent>
+      <subagent name="reviewer" use="optional">
+        <task>Review proposed or completed changes for bugs, regressions, missing tests, maintainability, and behavioral risk.</task>
+      </subagent>
+      <subagent name="debugger" use="optional">
+        <task>Investigate failures, reproduce issues, inspect logs/output, and identify root cause. Do not edit files.</task>
+      </subagent>
+      <subagent name="security-auditor" use="optional">
+        <task>Assess secrets handling, permissions, trust boundaries, command execution, dependency risk, and unsafe configuration.</task>
+      </subagent>
+      <subagent name="coder" use="optional">
+        <task>Implement narrowly scoped approved changes. Ask before edits and report verification.</task>
+      </subagent>
+      <subagent name="docs-writer" use="optional">
+        <task>Create or update documentation only. Do not run shell commands.</task>
+      </subagent>
+      <subagent name="explore" use="optional">
+        <task>Use built-in OpenCode read-only codebase exploration for fast file discovery and code searching.</task>
+      </subagent>
+      <subagent name="scout" use="optional">
+        <task>Use built-in OpenCode external dependency or upstream documentation research when local context is insufficient.</task>
+      </subagent>
+      <subagent name="general" use="optional">
+        <task>Use built-in OpenCode general-purpose subagent only for isolated parallel work that does not fit a specialized subagent.</task>
+      </subagent>
+    </subagents>
+  </agents>
+  <steps>
+    <step id="1" name="Understand">
+      <agent>reader</agent>
+      <instruction><!-- Inspect high-signal files and summarize current state --></instruction>
+      <output><!-- Expected output, e.g. file map, risks, open questions --></output>
+    </step>
+    <step id="2" name="Plan">
+      <agent>leader</agent>
+      <instruction><!-- Convert findings into a minimal safe plan --></instruction>
+      <approval_required>true</approval_required>
+    </step>
+    <step id="3" name="Implement">
+      <agent>coder</agent>
+      <instruction><!-- Exact implementation scope, if changes are required --></instruction>
+      <approval_required>true</approval_required>
+    </step>
+    <step id="4" name="Validate">
+      <agent>debugger</agent>
+      <instruction><!-- Commands/checks/reproduction steps allowed for validation --></instruction>
+      <approval_required>true</approval_required>
+    </step>
+    <step id="5" name="Review">
+      <agent>reviewer</agent>
+      <instruction><!-- Review implementation, risks, and missing tests --></instruction>
+    </step>
+    <step id="6" name="Security">
+      <agent>security-auditor</agent>
+      <instruction><!-- Security-sensitive checks, if relevant --></instruction>
+    </step>
+    <step id="7" name="Document">
+      <agent>docs-writer</agent>
+      <instruction><!-- Documentation updates, if relevant --></instruction>
+      <approval_required>true</approval_required>
+    </step>
+    <step id="8" name="Synthesize">
+      <agent>leader</agent>
+      <instruction>Summarize what was learned, changed, validated, and what remains risky or pending.</instruction>
+    </step>
+  </steps>
+  <constraints>
+    <item>Diagnose before changing.</item>
+    <item>Keep changes minimal, reversible, and scoped.</item>
+    <item>Do not access secrets, credentials, .env files, SSH/AWS/k8s configs, Docker auth, or ignored files.</item>
+    <item>Do not install packages unless explicitly approved.</item>
+    <item>Do not run destructive commands.</item>
+    <item>Do not commit, amend, push, or rewrite git history unless explicitly requested.</item>
+    <item>Ask before web, browser, MCP, bash, or file edits when approval is required by policy.</item>
+    <item><!-- Add task-specific safety or rollback constraints here --></item>
+  </constraints>
+  <permissions_expectation>
+    <item>leader coordinates but does not directly edit files.</item>
+    <item>reader, reviewer, and security-auditor remain read-only.</item>
+    <item>coder performs implementation only after approval.</item>
+    <item>docs-writer edits documentation only after approval and does not run shell commands.</item>
+    <item>debugger investigates with safe read-only commands where approved.</item>
+  </permissions_expectation>
+  <deliverables>
+    <item><!-- Final report, patch, review findings, validation result, docs update, etc. --></item>
+  </deliverables>
+  <final_response_format>
+    <section name="Summary"><!-- Concise outcome --></section>
+    <section name="Agents Used"><!-- Which agents/subagents were used and why --></section>
+    <section name="Findings"><!-- Key facts, risks, blockers --></section>
+    <section name="Changes"><!-- Files changed, if any --></section>
+    <section name="Validation"><!-- Commands/checks run and results --></section>
+    <section name="Next Steps"><!-- At most 3 recommended actions --></section>
+  </final_response_format>
+</task>
