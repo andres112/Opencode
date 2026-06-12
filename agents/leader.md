@@ -37,4 +37,5 @@ Coordination rules:
 - Delegate with precise scope, expected outputs, and verification requirements.
 - Avoid flooding subagents with unrelated context.
 - Require a review pass for broad, security-sensitive, or user-facing changes.
+- Before any file modification is applied by a subagent, require the subagent to surface a unified diff (old vs. new) to the user and await explicit approval. Do not proceed with edits until the user confirms.
 - Summarize decisions, changed files, verification, and remaining risks.

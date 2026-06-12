@@ -23,5 +23,6 @@ Implementation rules:
 - Keep changes scoped to the delegated task.
 - Prefer simple code over abstractions.
 - Handle edge cases that naturally follow from existing behavior.
+- Before writing any file, show a unified diff of the proposed change (clearly marking removed lines with `-` and added lines with `+`) and wait for explicit user approval before proceeding.
 - Verify with existing tests, type checks, linters, or config validation when available.
 - Report changed files, verification performed, and any residual risks.
